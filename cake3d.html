@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harleen's Birthday Cake — 3D</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./assets/vendor/three/addons/controls/OrbitControls.js",
+    "three/addons/exporters/OBJExporter.js": "./assets/vendor/three/addons/exporters/OBJExporter.js",
+    "three/addons/exporters/GLTFExporter.js": "./assets/vendor/three/addons/exporters/GLTFExporter.js"
+  }
+}
+</script>
+<style>
+  html,body{margin:0;height:100%;background:#2a1b3d;}
+  three-d-stage:not(:defined){visibility:hidden}
+  three-d-stage{display:block;width:100vw;height:100vh;}
+</style>
+</head>
+<body>
+<three-d-stage name="harleen-birthday-cake" background="#2a1b3d" autorotate></three-d-stage>
+<script src="./three-d-stage.js"></script>
+<script type="module">
+const stage = document.querySelector('three-d-stage');
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) stage.removeAttribute('autorotate');
+const { THREE } = await stage.ready;
+
+const mat = (name, opts) => Object.assign(new THREE.MeshStandardMaterial(opts), { name });
+
+const frostingDeep  = mat('frosting_deep_purple', { color: 0x6b3fa0, roughness: 0.55, metalness: 0.05 });
+const frostingLilac = mat('frosting_lilac',       { color: 0xb99ee0, roughness: 0.5,  metalness: 0.05 });
+const frostingCream = mat('frosting_cream',       { color: 0xf6ecff, roughness: 0.45, metalness: 0.03 });
+const chocolate     = mat('chocolate_ganache',    { color: 0x3b2318, roughness: 0.4,  metalness: 0.05 });
+const gold          = mat('gold_trim',            { color: 0xe8c069, roughness: 0.3,  metalness: 0.35 });
+const petalWhite    = mat('lily_petal',           { color: 0xfffaf2, roughness: 0.35, metalness: 0.0 });
+const leafGreen     = mat('lily_stem',            { color: 0x4f7a52, roughness: 0.6,  metalness: 0.0 });
+const flameMat      = mat('candle_flame',         { color: 0xffb545, roughness: 0.2,  metalness: 0.0, emissive: 0xff8a1e, emissiveIntensity: 0.9 });
+const waxMat        = mat('candle_wax',           { color: 0xfdf3ff, roughness: 0.6,  metalness: 0.0 });
+const plateMat      = mat('porcelain_plate',      { color: 0xece4f2, roughness: 0.25, metalness: 0.05 });
+
+const cake = new THREE.Group();
+cake.name = 'birthday_cake';
+
+const add = (geo, material, name, pos, rot) => {
+  const m = new THREE.Mesh(geo, material);
+  m.name = name;
+  if (pos) m.position.set(...pos);
+  if (rot) m.rotation.set(...rot);
+  m.castShadow = true; m.receiveShadow = true;
+  cake.add(m);
+  return m;
+};
+
+// plate
+add(new THREE.CylinderGeometry(0.30, 0.28, 0.018, 64), plateMat, 'plate', [0, 0.009, 0]);
+add(new THREE.TorusGeometry(0.295, 0.012, 16, 64), plateMat, 'plate_rim', [0, 0.014, 0], [Math.PI / 2, 0, 0]);
+
+// tiers
+const tiers = [
+  { r: 0.215, h: 0.115, y: 0.018, mat: frostingDeep,  name: 'tier_bottom' },
+  { r: 0.155, h: 0.100, y: 0.133, mat: frostingLilac, name: 'tier_middle' },
+  { r: 0.098, h: 0.085, y: 0.233, mat: frostingCream, name: 'tier_top'    },
+];
+tiers.forEach(t => {
+  add(new THREE.CylinderGeometry(t.r, t.r, t.h, 64), t.mat, t.name, [0, t.y + t.h / 2, 0]);
+  // ganache drip collar at the top rim of each tier
+  const dripRing = add(new THREE.TorusGeometry(t.r - 0.004, 0.011, 14, 64), chocolate, t.name + '_ganache_rim',
+    [0, t.y + t.h - 0.006, 0], [Math.PI / 2, 0, 0]);
+  dripRing.scale.set(1, 1, 0.9);
+  // individual drips hanging down
+  const drips = Math.round(t.r * 46);
+  for (let i = 0; i < drips; i++) {
+    const a = (i / drips) * Math.PI * 2 + (t.r * 7);
+    const len = 0.02 + ((i * 37) % 11) / 400;
+    const dx = Math.cos(a) * (t.r - 0.001), dz = Math.sin(a) * (t.r - 0.001);
+    add(new THREE.CapsuleGeometry(0.0085, len, 6, 12), chocolate, t.name + '_drip_' + i,
+      [dx, t.y + t.h - 0.012 - len / 2, dz]);
+  }
+  // gold piping at the base of each tier
+  add(new THREE.TorusGeometry(t.r + 0.002, 0.007, 12, 64), gold, t.name + '_gold_band',
+    [0, t.y + 0.012, 0], [Math.PI / 2, 0, 0]);
+});
+
+// brownie chunks scattered on the plate around the cake
+for (let i = 0; i < 7; i++) {
+  const a = (i / 7) * Math.PI * 2 + 0.4;
+  add(new THREE.BoxGeometry(0.032, 0.024, 0.028), chocolate, 'brownie_chunk_' + i,
+    [Math.cos(a) * 0.256, 0.030, Math.sin(a) * 0.256], [0, -a + 0.3, 0]);
+}
+
+// candles
+const candlePositions = [[-0.045, 0.02], [0.045, 0.02], [0, -0.05]];
+candlePositions.forEach(([x, z], i) => {
+  add(new THREE.CylinderGeometry(0.0075, 0.0075, 0.075, 24), waxMat, 'candle_' + i, [x, 0.318 + 0.0375, z]);
+  add(new THREE.CylinderGeometry(0.0012, 0.0012, 0.012, 8), chocolate, 'candle_wick_' + i, [x, 0.318 + 0.081, z]);
+  const flame = add(new THREE.SphereGeometry(0.012, 24, 24), flameMat, 'candle_flame_' + i, [x, 0.318 + 0.096, z]);
+  flame.scale.set(0.75, 1.6, 0.75);
+});
+
+// lily on top of the cake
+const lily = new THREE.Group();
+lily.name = 'lily_flower';
+const petalGeo = new THREE.SphereGeometry(0.045, 28, 20, 0, Math.PI * 2, 0, Math.PI / 2);
+for (let i = 0; i < 6; i++) {
+  const p = new THREE.Mesh(petalGeo, petalWhite);
+  p.name = 'lily_petal_' + i;
+  const a = (i / 6) * Math.PI * 2;
+  p.position.set(Math.cos(a) * 0.036, 0.006, Math.sin(a) * 0.036);
+  p.rotation.set(Math.PI * 0.36 * Math.cos(a + Math.PI / 2) , -a, Math.PI * 0.36 * Math.sin(a + Math.PI / 2));
+  p.scale.set(0.55, 0.42, 1.15);
+  p.castShadow = true;
+  lily.add(p);
+}
+for (let i = 0; i < 5; i++) {
+  const a = (i / 5) * Math.PI * 2;
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.03, 8), leafGreen);
+  st.name = 'lily_stamen_' + i;
+  st.position.set(Math.cos(a) * 0.006, 0.018, Math.sin(a) * 0.006);
+  st.rotation.z = Math.cos(a) * 0.35; st.rotation.x = -Math.sin(a) * 0.35;
+  lily.add(st);
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.005, 12, 12), gold);
+  tip.name = 'lily_anther_' + i;
+  tip.position.set(Math.cos(a) * 0.014, 0.032, Math.sin(a) * 0.014);
+  tip.scale.set(1, 0.6, 1.5);
+  lily.add(tip);
+}
+lily.position.set(0.032, 0.324, 0.042);
+lily.rotation.set(-0.25, 0.6, 0.1);
+lily.scale.setScalar(1.45);
+cake.add(lily);
+
+// sprinkles scattered on the top tier
+for (let i = 0; i < 22; i++) {
+  const a = (i * 2.399), r = 0.02 + (i % 5) * 0.014;
+  add(new THREE.CapsuleGeometry(0.0035, 0.011, 4, 8), i % 2 ? gold : frostingDeep, 'sprinkle_' + i,
+    [Math.cos(a) * r, 0.3195, Math.sin(a) * r], [Math.PI / 2, 0, a]);
+}
+
+stage.setObject(cake);
+</script>
+</body>
+</html>

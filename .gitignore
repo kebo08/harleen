@@ -1,0 +1,10 @@
+# Original design-export material kept locally for reference.
+.thumbnail
+Harleen Birthday v1.dc.html
+image-slot.js
+screenshots/
+test-results/
+.tmp-*/
+
+# PNG source photos are converted to optimized WebP files for deployment.
+uploads/
