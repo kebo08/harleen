@@ -19,6 +19,14 @@ requireMatch(/data-testid="song-progress"/, "the favorite-song timeline is missi
 requireMatch(/data-testid="lyric"/, "the synchronized song caption is missing");
 requireMatch(/assets\/vendor\/gsap\/gsap\.min\.js/, "GSAP Core is not wired in");
 requireMatch(/assets\/vendor\/gsap\/ScrollTrigger\.min\.js/, "GSAP ScrollTrigger is not wired in");
+requireMatch(/class="\{\{ birthdayLockClass \}\}"/, "the animated birthday lock is missing");
+requireMatch(/2026-08-06T18:30:00\.000Z/, "the birthday lock is not set to midnight IST on 7 August 2026");
+requireMatch(/setInterval\(\(\) => this\.updateBirthdayLock\(\), 1000\)/, "the birthday countdown does not update automatically");
+requireMatch(/birthday-lock--unlocking/, "the birthday unlock transition is missing");
+
+if (Date.parse("2026-08-06T18:30:00.000Z") !== Date.parse("2026-08-07T00:00:00+05:30")) {
+  failures.push("the birthday unlock instant does not equal 7 August 2026 at 12:00 AM IST");
+}
 
 if (/open\.spotify\.com\/embed/.test(html)) {
   failures.push("the old Spotify embed is still present");
@@ -52,6 +60,9 @@ if (!logicMatch) {
       `${logicMatch[1]}; return Component;`,
     )(DCLogic, React);
     const instance = new Component({});
+    if (instance.birthdayUnlockAt !== Date.parse("2026-08-07T00:00:00+05:30")) {
+      failures.push("the component birthday lock target is incorrect");
+    }
     const assetStrings = [];
     const visit = (value) => {
       if (typeof value === "string" && value.includes("assets/images/")) assetStrings.push(value);

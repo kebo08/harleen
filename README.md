@@ -1,6 +1,8 @@
 # Harleen's animated birthday wishes
 
-An interactive, responsive birthday website built as a static GitHub Pages site. It includes a gift-opening intro, animated photo stories, confetti, a full-viewport scroll-driven 3D gallery, a horizontal photo strip, an interactive cake, a wipeable rain scene, and a synchronized 47-second “Harleen Cut” of Harleen's favorite song, “Tere Liye.”
+An interactive, responsive birthday website built as a static GitHub Pages site. It includes a midnight birthday lock, a gift-opening intro, animated photo stories, confetti, a full-viewport scroll-driven 3D gallery, a horizontal photo strip, an interactive cake, a wipeable rain scene, and a synchronized 47-second “Harleen Cut” of Harleen's favorite song, “Tere Liye.”
+
+The animated countdown unlocks automatically on **7 August 2026 at 12:00 AM IST** (`2026-08-06T18:30:00Z`). Visitors who keep the page open do not need to refresh; after the lock dissolves, the existing gift-opening interaction takes over.
 
 React, Three.js, GSAP Core, and ScrollTrigger are pinned and self-hosted under `assets/vendor`, so the experience does not depend on a JavaScript CDN at page load. Native CSS scroll-driven animations provide progressive enhancement, while static and reduced-motion fallbacks keep the story usable without cinematic movement. Google Fonts are optional; system-font fallbacks remain available.
 

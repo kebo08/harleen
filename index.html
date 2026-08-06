@@ -10,6 +10,12 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <title>Happy Birthday, Harleen!</title>
+<script>
+  (() => {
+    const unlockAt = Date.parse('2026-08-06T18:30:00.000Z');
+    document.documentElement.classList.add(Date.now() < unlockAt ? 'birthday-locked' : 'birthday-ready');
+  })();
+</script>
 <script src="./assets/vendor/gsap/gsap.min.js"></script>
 <script src="./assets/vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="./support.js"></script>
@@ -45,6 +51,49 @@
     @keyframes noteDrift { 0% { transform:translateY(10px) rotate(-8deg); opacity:0; } 25%,75% { opacity:1; } 100% { transform:translateY(-80px) rotate(12deg); opacity:0; } }
     @keyframes cosmicDrift { 0%,100% { transform:translate3d(-4%,-2%,0) rotate(-5deg) scale(1); } 50% { transform:translate3d(5%,3%,0) rotate(6deg) scale(1.08); } }
     @keyframes filamentFlow { from { stroke-dashoffset:900; } to { stroke-dashoffset:0; } }
+    @keyframes lockFloat { 0%,100% { transform:translateY(0) rotate(-1.5deg); } 50% { transform:translateY(-13px) rotate(1.5deg); } }
+    @keyframes lockOrbit { to { transform:rotate(360deg); } }
+    @keyframes lockOrbitReverse { to { transform:rotate(-360deg); } }
+    @keyframes lockTwinkle { 0%,100% { opacity:.25; transform:scale(.65) rotate(0); } 50% { opacity:1; transform:scale(1.15) rotate(45deg); } }
+    @keyframes lockShine { 0%,35% { transform:translateX(-180%) skewX(-18deg); } 70%,100% { transform:translateX(260%) skewX(-18deg); } }
+    @keyframes lockPulse { 0%,100% { box-shadow:0 0 0 0 rgba(242,201,107,.2),0 16px 42px rgba(0,0,0,.35); } 50% { box-shadow:0 0 0 12px rgba(242,201,107,0),0 22px 52px rgba(0,0,0,.45); } }
+    @keyframes birthdayUnlock { 0% { opacity:1; filter:blur(0); transform:scale(1); } 55% { opacity:1; filter:blur(0); transform:scale(1.025); } 100% { opacity:0; filter:blur(18px); transform:scale(1.12); visibility:hidden; } }
+    .birthday-locked body { overflow:hidden; }
+    .birthday-ready .birthday-lock { display:none !important; }
+    .birthday-lock { position:fixed; inset:0; z-index:9900; display:flex; align-items:center; justify-content:center; overflow:auto; padding:clamp(24px,5vh,54px) 20px; text-align:center; background:radial-gradient(circle at 50% 40%,rgba(113,67,161,.6),transparent 34%),radial-gradient(circle at 18% 18%,rgba(255,158,203,.16),transparent 23%),radial-gradient(circle at 84% 82%,rgba(242,201,107,.13),transparent 24%),#140a22; isolation:isolate; }
+    .birthday-lock::before { content:'ALMOST YOUR DAY'; position:fixed; left:50%; top:50%; z-index:-2; transform:translate(-50%,-50%); color:transparent; -webkit-text-stroke:1px rgba(201,166,255,.09); font:800 clamp(80px,17vw,270px)/.72 'Bricolage Grotesque',sans-serif; letter-spacing:-.08em; white-space:nowrap; }
+    .birthday-lock::after { content:''; position:fixed; inset:-35%; z-index:-3; background:conic-gradient(from 120deg,transparent,rgba(139,92,246,.11),transparent 26%,rgba(255,158,203,.09),transparent 55%,rgba(242,201,107,.08),transparent); animation:lockOrbit 24s linear infinite; }
+    .birthday-lock--unlocking { animation:birthdayUnlock 1.35s cubic-bezier(.2,.75,.2,1) forwards; pointer-events:none; }
+    .lock-shell { position:relative; width:min(100%,780px); margin:auto; display:flex; flex-direction:column; align-items:center; }
+    .lock-kicker { margin:0 0 8px; color:#f2c96b; font-size:11px; font-weight:800; letter-spacing:.28em; text-transform:uppercase; }
+    .lock-title { margin:0; max-width:760px; font-family:'Bricolage Grotesque',sans-serif; font-size:clamp(34px,6vw,72px); font-weight:800; line-height:.93; letter-spacing:-.055em; }
+    .lock-title span { display:block; background:linear-gradient(90deg,#ff9ecb,#f2c96b,#c9a6ff,#ff9ecb); background-size:220% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shimmer 6s linear infinite; }
+    .lock-copy { max-width:560px; margin:14px auto 0; color:rgba(246,239,255,.7); font-size:clamp(15px,2vw,18px); line-height:1.55; }
+    .lock-gift-scene { position:relative; width:190px; height:180px; margin:20px 0 8px; display:grid; place-items:center; animation:lockFloat 3.8s ease-in-out infinite; }
+    .lock-orbit { position:absolute; inset:5px; border:1px solid rgba(201,166,255,.22); border-radius:50%; animation:lockOrbit 12s linear infinite; }
+    .lock-orbit:nth-child(2) { inset:22px -8px; border-color:rgba(255,158,203,.18); animation:lockOrbitReverse 9s linear infinite; }
+    .lock-orbit::before,.lock-orbit::after { content:'✦'; position:absolute; color:#f2c96b; font-size:17px; filter:drop-shadow(0 0 8px rgba(242,201,107,.65)); }
+    .lock-orbit::before { top:-10px; left:50%; }
+    .lock-orbit::after { bottom:-9px; right:18%; color:#ff9ecb; }
+    .lock-present { position:relative; width:112px; height:92px; margin-top:32px; border-radius:11px 11px 16px 16px; overflow:hidden; background:linear-gradient(145deg,#8b5cf6,#52218d); box-shadow:0 25px 55px rgba(0,0,0,.48); }
+    .lock-present::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:17px; transform:translateX(-50%); background:linear-gradient(#f2c96b,#ff9ecb); }
+    .lock-present::after { content:''; position:absolute; top:0; bottom:0; width:34px; background:linear-gradient(100deg,transparent,rgba(255,255,255,.36),transparent); animation:lockShine 3.6s ease-in-out infinite; }
+    .lock-present-lid { position:absolute; z-index:2; top:42px; width:132px; height:28px; border-radius:9px; background:linear-gradient(100deg,#ff9ecb,#f2c96b); box-shadow:0 8px 16px rgba(0,0,0,.2); }
+    .lock-bow { position:absolute; z-index:3; top:14px; width:42px; height:38px; border:9px solid #f2c96b; border-radius:50% 55% 12% 55%; transform:translateX(-18px) rotate(22deg); }
+    .lock-bow::after { content:''; position:absolute; width:25px; height:20px; left:25px; top:7px; border:9px solid #ff9ecb; border-radius:55% 50% 55% 12%; transform:rotate(-42deg); }
+    .lock-medallion { position:absolute; z-index:4; left:50%; top:85px; width:48px; height:48px; transform:translateX(-50%); display:grid; place-items:center; border:3px solid #f8dda0; border-radius:50%; background:#241536; color:#f2c96b; animation:lockPulse 2.2s ease-out infinite; }
+    .lock-medallion::before { content:''; position:absolute; width:24px; height:23px; left:9px; top:-21px; border:5px solid #f8dda0; border-bottom:0; border-radius:18px 18px 0 0; }
+    .lock-keyhole { width:7px; height:15px; border-radius:50% 50% 3px 3px; background:#f2c96b; }
+    .lock-star { position:absolute; color:#c9a6ff; animation:lockTwinkle 2.4s ease-in-out infinite; }
+    .lock-star--one { left:3%; top:22%; font-size:20px; }
+    .lock-star--two { right:5%; top:32%; font-size:13px; animation-delay:-.7s; color:#ff9ecb; }
+    .lock-star--three { left:12%; bottom:9%; font-size:12px; animation-delay:-1.4s; color:#f2c96b; }
+    .lock-star--four { right:13%; bottom:6%; font-size:22px; animation-delay:-1.9s; }
+    .lock-countdown { width:min(100%,620px); margin:12px auto 0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(7px,1.5vw,14px); }
+    .lock-time { position:relative; overflow:hidden; padding:clamp(13px,2.5vw,20px) 5px 11px; border:1px solid rgba(255,255,255,.12); border-radius:18px; background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.035)); box-shadow:inset 0 1px rgba(255,255,255,.12),0 18px 45px rgba(0,0,0,.2); backdrop-filter:blur(12px); }
+    .lock-time strong { display:block; color:#f6efff; font-family:'Bricolage Grotesque',sans-serif; font-size:clamp(25px,5vw,46px); line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.045em; }
+    .lock-time span { display:block; margin-top:7px; color:rgba(246,239,255,.48); font-size:9px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    .lock-footnote { margin:16px 0 0; color:#c9a6ff; font-family:'Instrument Serif',serif; font-size:clamp(17px,2.1vw,22px); font-style:italic; }
     .song-vinyl { animation:vinylSpin 8s linear infinite; }
     .song-visual[data-playing="false"] .song-vinyl,
     .song-visual[data-playing="false"] .song-orbit,
@@ -109,6 +158,11 @@
     @media (max-width: 520px) {
       #bento { grid-template-columns: 1fr !important; }
       .drum-card { width:248px; height:354px; margin:-177px 0 0 -124px; }
+      .birthday-lock { align-items:flex-start; }
+      .lock-gift-scene { width:156px; height:145px; margin:14px 0 4px; transform:scale(.86); }
+      .lock-countdown { gap:6px; }
+      .lock-time { border-radius:13px; padding:12px 3px 9px; }
+      .lock-time span { font-size:7px; letter-spacing:.12em; }
     }
     @media (pointer: coarse) {
       .custom-cursor { display:none !important; }
@@ -141,6 +195,35 @@
       <div style="position:fixed; width:8px; height:8px; border-radius:50%; animation:sparkPop .6s ease-out forwards; {{ spark.style }}"></div>
     </sc-for>
   </div>
+
+  <sc-if value="{{ birthdayLocked }}">
+    <div ref="{{ lockRef }}" class="{{ birthdayLockClass }}" role="dialog" aria-modal="true" aria-labelledby="birthday-lock-title" aria-describedby="birthday-lock-copy">
+      <div class="lock-shell">
+        <span class="lock-star lock-star--one" aria-hidden="true">✦</span>
+        <span class="lock-star lock-star--two" aria-hidden="true">✦</span>
+        <span class="lock-star lock-star--three" aria-hidden="true">✦</span>
+        <span class="lock-star lock-star--four" aria-hidden="true">✦</span>
+        <p class="lock-kicker">7 August · 12:00 AM IST</p>
+        <h1 ref="{{ lockHeadingRef }}" id="birthday-lock-title" class="lock-title" tabIndex="-1">A little surprise is <span>waiting for midnight.</span></h1>
+        <p id="birthday-lock-copy" class="lock-copy">Harleen’s birthday universe is wrapped, ribboned, and under strict orders not to wake up early.</p>
+        <div class="lock-gift-scene" aria-hidden="true">
+          <div class="lock-orbit"></div>
+          <div class="lock-orbit"></div>
+          <div class="lock-bow"></div>
+          <div class="lock-present-lid"></div>
+          <div class="lock-present"></div>
+          <div class="lock-medallion"><span class="lock-keyhole"></span></div>
+        </div>
+        <div class="lock-countdown" aria-label="{{ birthdayCountdownLabel }}">
+          <div class="lock-time"><strong>{{ lockDays }}</strong><span>days</span></div>
+          <div class="lock-time"><strong>{{ lockHours }}</strong><span>hours</span></div>
+          <div class="lock-time"><strong>{{ lockMinutes }}</strong><span>minutes</span></div>
+          <div class="lock-time"><strong>{{ lockSeconds }}</strong><span>seconds</span></div>
+        </div>
+        <p class="lock-footnote">Keep this tab open — the ribbon unties itself. ✦</p>
+      </div>
+    </div>
+  </sc-if>
 
   <div ref="{{ gateRef }}" role="dialog" aria-modal="true" aria-labelledby="gift-title" style="position:fixed; inset:0; z-index:9600; background:radial-gradient(circle at 50% 40%, #2e1b4d 0%, #140a22 70%); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; overflow:auto; transition:opacity .8s ease, visibility .8s ease;">
     <p style="font-family:'Instrument Serif',serif; font-style:italic; font-size:clamp(18px,2.4vw,26px); color:#c9a6ff; width:100%; max-width:620px; margin:0 0 6px; overflow-wrap:anywhere;">psst… Harleen, you have been lily-gitimately summoned</p>
@@ -393,7 +476,7 @@ const U = 'assets/images/pasted-17859';
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    ['rootRef','ringRef','dotRef','gateRef','gateButtonRef','mainRef','heroHeadingRef','fogRef','stripRef','stripSectionRef','rainSectionRef','progressRef','drumRef','songAudioRef','songSectionRef']
+    ['rootRef','ringRef','dotRef','lockRef','lockHeadingRef','gateRef','gateButtonRef','mainRef','heroHeadingRef','fogRef','stripRef','stripSectionRef','rainSectionRef','progressRef','drumRef','songAudioRef','songSectionRef']
       .forEach(k => { this[k] = React.createRef(); });
     const rnd = (a, b) => a + Math.random() * (b - a);
     const cols = ['#c9a6ff', '#ff9ecb', '#f2c96b'];
@@ -524,7 +607,9 @@ class Component extends DCLogic {
       { src: 'assets/images/pasted-1785958823137-0.webp', pos: '50% 40%' },
     ];
 
-    this.state = { confetti: [], sparks: [], cursorLabel: '', wishCount: 23, giftOpen: false, songPlaying: false, songTime: 0, songDuration: 47.04, songScene: 0, songError: '' };
+    this.birthdayUnlockAt = Date.parse('2026-08-06T18:30:00.000Z');
+    const birthdayRemaining = Math.max(0, this.birthdayUnlockAt - Date.now());
+    this.state = { confetti: [], sparks: [], cursorLabel: '', wishCount: 23, giftOpen: false, birthdayLocked: birthdayRemaining > 0, birthdayUnlocking: false, birthdayRemaining, songPlaying: false, songTime: 0, songDuration: 47.04, songScene: 0, songError: '' };
     this.mouse = { x: -100, y: -100 };
     this.pos = { x: -100, y: -100 };
   }
@@ -533,7 +618,14 @@ class Component extends DCLogic {
     const root = this.rootRef.current;
     if (!root) return;
     if (this.mainRef.current) this.mainRef.current.inert = true;
-    if (this.gateButtonRef.current) this.gateButtonRef.current.focus();
+    document.body.style.overflow = 'hidden';
+    if (this.state.birthdayLocked) {
+      if (this.lockHeadingRef.current) this.lockHeadingRef.current.focus();
+      this._birthdayTimer = setInterval(() => this.updateBirthdayLock(), 1000);
+      this.updateBirthdayLock();
+    } else if (this.gateButtonRef.current) {
+      this.gateButtonRef.current.focus();
+    }
 
     this._onMove = (e) => {
       this.mouse.x = e.clientX; this.mouse.y = e.clientY;
@@ -775,12 +867,38 @@ class Component extends DCLogic {
       }, 850);
     }
     if (this.mainRef.current) this.mainRef.current.inert = false;
+    document.body.style.overflow = '';
     const ring = this.ringRef.current;
     if (ring) {
       ring.style.width = '46px'; ring.style.height = '46px'; ring.style.margin = '-23px 0 0 -23px'; ring.style.background = 'transparent';
     }
     this.setState({ giftOpen: true, cursorLabel: '' });
     this.launchConfetti();
+  }
+
+  updateBirthdayLock() {
+    const remaining = Math.max(0, this.birthdayUnlockAt - Date.now());
+    if (remaining <= 0 && this.state.birthdayLocked && !this.state.birthdayUnlocking) {
+      this.unlockBirthday();
+      return;
+    }
+    if (this.state.birthdayLocked && Math.abs(remaining - this.state.birthdayRemaining) > 250) {
+      this.setState({ birthdayRemaining: remaining });
+    }
+  }
+
+  unlockBirthday() {
+    clearInterval(this._birthdayTimer);
+    document.documentElement.classList.remove('birthday-locked', 'birthday-ready');
+    document.documentElement.classList.add('birthday-unlocking');
+    this.setState({ birthdayUnlocking: true, birthdayRemaining: 0 });
+    this._birthdayUnlockTimer = setTimeout(() => {
+      document.documentElement.classList.remove('birthday-unlocking');
+      document.documentElement.classList.add('birthday-ready');
+      this.setState({ birthdayLocked: false, birthdayUnlocking: false }, () => {
+        if (this.gateButtonRef.current) this.gateButtonRef.current.focus();
+      });
+    }, 1350);
   }
 
   syncSong() {
@@ -882,11 +1000,21 @@ class Component extends DCLogic {
       song.pause();
     }
     if (this._io) this._io.disconnect();
+    clearInterval(this._birthdayTimer);
+    clearTimeout(this._birthdayUnlockTimer);
     clearTimeout(this._ct); clearTimeout(this._st);
+    document.body.style.overflow = '';
   }
 
   renderVals() {
     const scene = this.songScenes[this.state.songScene] || this.songScenes[0];
+    const lockTotal = Math.max(0, Math.ceil(this.state.birthdayRemaining / 1000));
+    const lockDaysValue = Math.floor(lockTotal / 86400);
+    const lockHoursValue = Math.floor((lockTotal % 86400) / 3600);
+    const lockMinutesValue = Math.floor((lockTotal % 3600) / 60);
+    const lockSecondsValue = lockTotal % 60;
+    const lockPad = value => String(value).padStart(2, '0');
+    const lockUnit = (value, label) => `${value} ${label}${value === 1 ? '' : 's'}`;
     const activeFrame = scene.frame;
     const songFrames = this.songFrameData.map((frame, i) => ({
       ...frame,
@@ -907,7 +1035,7 @@ class Component extends DCLogic {
       };
     });
     return {
-      rootRef: this.rootRef, ringRef: this.ringRef, dotRef: this.dotRef, gateRef: this.gateRef,
+      rootRef: this.rootRef, ringRef: this.ringRef, dotRef: this.dotRef, lockRef: this.lockRef, lockHeadingRef: this.lockHeadingRef, gateRef: this.gateRef,
       gateButtonRef: this.gateButtonRef, mainRef: this.mainRef, heroHeadingRef: this.heroHeadingRef,
       fogRef: this.fogRef, stripRef: this.stripRef, stripSectionRef: this.stripSectionRef, drumRef: this.drumRef,
       rainSectionRef: this.rainSectionRef, progressRef: this.progressRef,
@@ -916,6 +1044,10 @@ class Component extends DCLogic {
       heroPhotos: this.heroPhotos, facts: this.facts, bento: this.bento, strip: this.strip, ps: this.ps,
       confetti: this.state.confetti, sparks: this.state.sparks,
       cursorLabel: this.state.cursorLabel, wishCount: this.state.wishCount,
+      birthdayLocked: this.state.birthdayLocked,
+      birthdayLockClass: `birthday-lock${this.state.birthdayUnlocking ? ' birthday-lock--unlocking' : ''}`,
+      birthdayCountdownLabel: `${lockUnit(lockDaysValue, 'day')}, ${lockUnit(lockHoursValue, 'hour')}, ${lockUnit(lockMinutesValue, 'minute')}, and ${lockUnit(lockSecondsValue, 'second')} until the birthday surprise unlocks`,
+      lockDays: lockPad(lockDaysValue), lockHours: lockPad(lockHoursValue), lockMinutes: lockPad(lockMinutesValue), lockSeconds: lockPad(lockSecondsValue),
       songFrames, songHighlights,
       songPlaying: this.state.songPlaying,
       songPlayingText: this.state.songPlaying ? 'true' : 'false',
