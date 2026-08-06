@@ -6,5 +6,10 @@ screenshots/
 test-results/
 .tmp-*/
 
+# Local deployment credentials must never be committed.
+.env
+.env.*
+!.env.example
+
 # PNG source photos are converted to optimized WebP files for deployment.
 uploads/
