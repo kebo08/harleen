@@ -13,16 +13,27 @@ const requireMatch = (pattern, message) => {
 requireMatch(/<html lang="en">/, "index.html is missing a document language");
 requireMatch(/<title>Happy Birthday, Harleen!<\/title>/, "index.html is missing its title");
 requireMatch(/<meta name="description"/, "index.html is missing its description");
-requireMatch(/assets\/happy-birthday\.ogg/, "the birthday soundtrack is not wired in");
-requireMatch(/assets\/happy-birthday\.mp3/, "the MP3 birthday soundtrack fallback is not wired in");
 requireMatch(/assets\/audio\/tere-liye-harleen-cut\.mp3/, "the Tere Liye Harleen Cut is not wired in");
 requireMatch(/data-testid="favorite-song-toggle"/, "the favorite-song control is missing");
 requireMatch(/data-testid="song-progress"/, "the favorite-song timeline is missing");
 requireMatch(/data-testid="lyric"/, "the synchronized song caption is missing");
+requireMatch(/assets\/vendor\/gsap\/gsap\.min\.js/, "GSAP Core is not wired in");
+requireMatch(/assets\/vendor\/gsap\/ScrollTrigger\.min\.js/, "GSAP ScrollTrigger is not wired in");
 
 if (/open\.spotify\.com\/embed/.test(html)) {
   failures.push("the old Spotify embed is still present");
 }
+
+if (/Your song, still on loop|Pause ambience|streams through Spotify/.test(html)) {
+  failures.push("legacy music-section content is still present");
+}
+
+if (/Download OBJ|Download GLB|OBJExporter|GLTFExporter/.test(html)) {
+  failures.push("cake export controls are still present");
+}
+
+requireMatch(/class="drum-card"/, "the full-width Harleen files cards are missing");
+requireMatch(/--drum-radius/, "the responsive Harleen files orbit is missing");
 
 if (/uploads\//.test(html) || /\.png\b/.test(html)) {
   failures.push("index.html still references unoptimized PNG source files");
@@ -71,9 +82,9 @@ for (const relative of [
   "support.js",
   "cake3d.html",
   "three-d-stage.js",
-  "assets/happy-birthday.ogg",
-  "assets/happy-birthday.mp3",
   "assets/audio/tere-liye-harleen-cut.mp3",
+  "assets/vendor/gsap/gsap.min.js",
+  "assets/vendor/gsap/ScrollTrigger.min.js",
   "assets/vendor/react/react.production.min.js",
   "assets/vendor/react/react-dom.production.min.js",
   "assets/vendor/three/three.module.js",
@@ -90,11 +101,19 @@ if (fs.existsSync(favoriteSongPath) && fs.statSync(favoriteSongPath).size > 1_50
 
 try {
   const cakeHtml = fs.readFileSync(path.join(root, "cake3d.html"), "utf8");
+  const stageJs = fs.readFileSync(path.join(root, "three-d-stage.js"), "utf8");
   const importMap = cakeHtml.match(/<script type="importmap">([\s\S]*?)<\/script>/);
   if (!importMap) failures.push("cake3d.html is missing its import map");
   else JSON.parse(importMap[1]);
+  if (/Download OBJ|Download GLB|OBJExporter|GLTFExporter|_runExport/.test(cakeHtml + stageJs)) {
+    failures.push("cake exporter UI or code is still present");
+  }
 } catch (error) {
   failures.push(`cake3d.html has an invalid import map: ${error.message}`);
+}
+
+for (const obsolete of ["assets/happy-birthday.ogg", "assets/happy-birthday.mp3"]) {
+  if (fs.existsSync(path.join(root, obsolete))) failures.push(`obsolete ambience asset remains: ${obsolete}`);
 }
 
 if (failures.length) {
@@ -107,7 +126,7 @@ const vendorFiles = (directory) => fs.readdirSync(directory, { withFileTypes: tr
   const target = path.join(directory, entry.name);
   return entry.isDirectory() ? vendorFiles(target) : [target];
 });
-const deployedBytes = ["index.html", "support.js", "cake3d.html", "three-d-stage.js", "assets/happy-birthday.ogg", "assets/happy-birthday.mp3", "assets/audio/tere-liye-harleen-cut.mp3"]
+const deployedBytes = ["index.html", "support.js", "cake3d.html", "three-d-stage.js", "assets/audio/tere-liye-harleen-cut.mp3"]
   .map((relative) => fs.statSync(path.join(root, relative)).size)
   .reduce((sum, size) => sum + size, 0)
   + deployedImages
