@@ -22,7 +22,7 @@ node scripts/validate.mjs
 
 ## Deploy
 
-Push `main` to GitHub, then choose **Settings → Pages → Build and deployment → Source: GitHub Actions**. The included workflow deploys the static site automatically.
+GitHub Pages publishes directly from the repository's `main` branch at the repository root. Every push to `main` automatically republishes the static site.
 
 ## Music credit
 

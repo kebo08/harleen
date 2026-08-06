@@ -78,7 +78,6 @@ for (const relative of [
   "assets/vendor/react/react-dom.production.min.js",
   "assets/vendor/three/three.module.js",
   "assets/vendor/three/three.core.js",
-  ".github/workflows/pages.yml",
   ".nojekyll",
 ]) {
   if (!fs.existsSync(path.join(root, relative))) failures.push(`missing required file: ${relative}`);
